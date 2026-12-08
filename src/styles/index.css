@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+@theme {
+  /* Signature Non-Template Palette:
+     Deep Racing-Emerald Blueprint (#073832) + Electric Signal Amber (#FFC436) + Warm Alabaster Sheet (#F6F4EE)
+     Note: Semantic token names (--color-blueprint, --color-lime, etc.) are retained for clean component styling */
+  --color-blueprint: #073832;
+  --color-blueprint-deep: #042520;
+  --color-blueprint-ink: #041916;
+  --color-lime: #ffc436;
+  --color-lime-hover: #ffb30f;
+
+  /* Warm Alabaster / Bone Architectural Bento Sheet Tokens */
+  --color-bg: #f6f4ee;
+  --color-surface: #ffffff;
+  --color-surface-elevated: #ece9df;
+  --color-border: #dad5c7;
+  --color-ink: #0a1816;
+  --color-muted: #4a5955;
+  --color-accent: #073832;
+  --color-accent-soft: rgba(7, 56, 50, 0.1);
+  --color-success: #10b981;
+  --color-error: #dc2626;
+
+  /* Typography Tokens */
+  --font-display: "Plus Jakarta Sans", "Syne", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Motion Easing Tokens */
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    background-color: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+}
+
+/* Deep Racing-Emerald Architectural Blueprint Grid */
+.bg-blueprint-grid {
+  background-color: #073832;
+  background-image:
+    radial-gradient(circle at 72% 28%, rgba(255, 196, 54, 0.12), transparent 54%),
+    radial-gradient(circle at 20% 75%, rgba(16, 185, 129, 0.12), transparent 52%),
+    linear-gradient(to right, rgba(246, 244, 238, 0.11) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(246, 244, 238, 0.11) 1px, transparent 1px),
+    linear-gradient(to right, rgba(246, 244, 238, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(246, 244, 238, 0.05) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    100% 100%,
+    140px 140px,
+    140px 140px,
+    28px 28px,
+    28px 28px;
+  background-position: center top;
+}
+
+/* Warm architectural paper grid for bento sections */
+.bg-sheet-grid {
+  background-color: var(--color-bg);
+  background-image:
+    linear-gradient(to right, rgba(7, 56, 50, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(7, 56, 50, 0.045) 1px, transparent 1px);
+  background-size: 36px 36px;
+}

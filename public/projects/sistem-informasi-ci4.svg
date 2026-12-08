@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" fill="none">
+  <rect width="1200" height="750" fill="#073832"/>
+  <path d="M0 110H1200M0 250H1200M0 390H1200M0 530H1200M0 640H1200M120 0V750M360 0V750M600 0V750M840 0V750M1080 0V750" stroke="#F6F4EE" stroke-opacity="0.12" stroke-width="1"/>
+  <text x="150" y="72" fill="#FFC436" font-family="monospace" font-weight="bold" font-size="18" letter-spacing="3">03 // MVC ARCHITECTURE — CODEIGNITER 4 &amp; RBAC</text>
+  <rect x="175" y="205" width="245" height="340" rx="24" fill="#041916" fill-opacity="0.78" stroke="#F6F4EE" stroke-opacity="0.38" stroke-width="2"/>
+  <text x="205" y="252" fill="#F6F4EE" font-family="monospace" font-weight="bold" font-size="15">MODEL (MYSQL)</text>
+  <path d="M205 305H390M205 352H390M205 399H350" stroke="#F6F4EE" stroke-opacity="0.45" stroke-width="3" stroke-linecap="round"/>
+  <rect x="478" y="205" width="245" height="340" rx="24" fill="#041916" fill-opacity="0.88" stroke="#FFC436" stroke-width="2.5"/>
+  <text x="508" y="252" fill="#FFC436" font-family="monospace" font-weight="bold" font-size="15">CONTROLLER (CI4)</text>
+  <rect x="508" y="295" width="185" height="40" rx="12" stroke="#F6F4EE" stroke-opacity="0.3"/>
+  <rect x="508" y="355" width="185" height="40" rx="12" stroke="#F6F4EE" stroke-opacity="0.3"/>
+  <rect x="508" y="418" width="185" height="42" rx="21" fill="#FFC436"/>
+  <text x="544" y="444" fill="#041916" font-family="monospace" font-weight="bold" font-size="13">RBAC GUARD</text>
+  <rect x="780" y="205" width="245" height="340" rx="24" fill="#041916" fill-opacity="0.78" stroke="#F6F4EE" stroke-opacity="0.38" stroke-width="2"/>
+  <text x="810" y="252" fill="#F6F4EE" font-family="monospace" font-weight="bold" font-size="15">VIEW &amp; REPORTS</text>
+  <rect x="810" y="295" width="185" height="165" rx="14" stroke="#F6F4EE" stroke-opacity="0.32"/>
+  <path d="M420 375H478M723 375H780" stroke="#FFC436" stroke-width="3"/>
+  <text x="150" y="690" fill="#F6F4EE" fill-opacity="0.88" font-family="monospace" font-size="16">SISTEM INFORMASI ADMINISTRASI BERBASIS MVC // 2025</text>
+</svg>

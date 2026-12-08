@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" fill="none">
+  <rect width="1200" height="750" fill="#073832"/>
+  <path d="M0 110H1200M0 250H1200M0 390H1200M0 530H1200M0 640H1200M120 0V750M360 0V750M600 0V750M840 0V750M1080 0V750" stroke="#F6F4EE" stroke-opacity="0.12" stroke-width="1"/>
+  <text x="150" y="72" fill="#FFC436" font-family="monospace" font-weight="bold" font-size="18" letter-spacing="3">01 // FULL STACK WEB — LARAVEL REST API + REACT SPA</text>
+  <rect x="175" y="175" width="365" height="395" rx="24" stroke="#F6F4EE" stroke-opacity="0.4" stroke-width="2" fill="#041916" fill-opacity="0.78"/>
+  <circle cx="212" cy="212" r="7" fill="#FFC436"/>
+  <text x="234" y="218" fill="#F6F4EE" font-family="monospace" font-weight="bold" font-size="15">REACT SPA // INVENTORY UI</text>
+  <rect x="210" y="258" width="295" height="38" rx="10" stroke="#F6F4EE" stroke-opacity="0.22"/>
+  <rect x="210" y="314" width="295" height="38" rx="10" stroke="#F6F4EE" stroke-opacity="0.22"/>
+  <rect x="210" y="370" width="295" height="38" rx="10" stroke="#F6F4EE" stroke-opacity="0.22"/>
+  <rect x="210" y="432" width="185" height="40" rx="20" fill="#FFC436"/>
+  <text x="242" y="457" fill="#041916" font-family="monospace" font-weight="bold" font-size="14">SYNC REST API</text>
+  <path d="M540 375H660" stroke="#FFC436" stroke-width="3" stroke-dasharray="8 8"/>
+  <circle cx="600" cy="375" r="18" fill="#FFC436"/>
+  <rect x="660" y="175" width="365" height="395" rx="24" stroke="#F6F4EE" stroke-opacity="0.4" stroke-width="2" fill="#041916" fill-opacity="0.78"/>
+  <text x="695" y="218" fill="#FFC436" font-family="monospace" font-weight="bold" font-size="15">LARAVEL API + MYSQL</text>
+  <rect x="695" y="268" width="120" height="12" rx="6" fill="#FFC436"/>
+  <rect x="695" y="324" width="220" height="12" rx="6" fill="#F6F4EE" fill-opacity="0.75"/>
+  <rect x="695" y="380" width="180" height="12" rx="6" fill="#F6F4EE" fill-opacity="0.55"/>
+  <rect x="695" y="436" width="250" height="12" rx="6" fill="#F6F4EE" fill-opacity="0.35"/>
+  <text x="150" y="690" fill="#F6F4EE" fill-opacity="0.88" font-family="monospace" font-size="16">SISTEM MANAJEMEN INVENTARIS &amp; TRANSAKSI // 2026</text>
+</svg>
