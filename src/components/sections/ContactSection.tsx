@@ -9,12 +9,14 @@ import {
   Send,
 } from 'lucide-react';
 import { useRef, useState, type FormEvent } from 'react';
+import { usePortfolioUI } from '../../context/PortfolioUIContext';
+import { getBeachPreset } from '../../data/backgrounds';
 import { contactInfo } from '../../data/contact';
 import { profile } from '../../data/profile';
 import { useClipboard } from '../../hooks/useClipboard';
 import { cn } from '../../utils/cn';
+import { SocialBrandLogo } from '../ui/BrandLogo';
 import { Button } from '../ui/Button';
-import { SectionHeading } from '../ui/SectionHeading';
 
 type FormStatus =
   | 'idle'
@@ -80,6 +82,9 @@ function buildMailtoHref(
 
 export function ContactSection({ formspreeId }: ContactSectionProps = {}) {
   const { copied, copy } = useClipboard();
+  const { locale } = usePortfolioUI();
+  const isEn = locale === 'en';
+  const aerialWallpaper = getBeachPreset('aerial');
   const nameInputRef = useRef<HTMLInputElement>(null);
   const emailInputRef = useRef<HTMLInputElement>(null);
   const messageInputRef = useRef<HTMLTextAreaElement>(null);
@@ -181,71 +186,109 @@ export function ContactSection({ formspreeId }: ContactSectionProps = {}) {
     <section
       id="contact"
       aria-labelledby="contact-heading"
-      className="bg-sheet-grid scroll-mt-20 py-20 lg:py-28"
+      className="bg-blueprint-grid relative overflow-hidden scroll-mt-20 py-20 text-white lg:py-28"
     >
-      <div className="mx-auto max-w-7xl px-6 xl:pr-20">
-        <SectionHeading
-          index="03"
-          eyebrow="Kontak & Kolaborasi"
-          headingId="contact-heading"
-          title="Mari Bangun Sesuatu yang Fungsional"
-          description="Terbuka untuk peluang magang, proyek freelance pengembangan web full-stack, maupun diskusi teknis."
+      {/* Beach Wallpaper #3 (Aerial Turquoise Coast) — Closing Page Chapter */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+      >
+        <img
+          src={aerialWallpaper.imageUrl}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="h-full w-full object-cover object-center"
         />
+        <div
+          className="absolute inset-0"
+          style={{ background: aerialWallpaper.showcaseOverlayStyle }}
+        />
+      </div>
 
-        {/* Non-template placement: Form Left (7 cols) + Sticky Blueprint Direct Contact Right (5 cols) */}
-        <div className="mt-12 grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 xl:px-10">
+        <div className="max-w-3xl">
+          <div className="flex items-center gap-3 font-mono text-xs tracking-wider uppercase">
+            <span className="rounded-full bg-lime px-2.5 py-1 font-extrabold text-blueprint-ink tabular-nums">
+              05
+            </span>
+            <span className="font-bold text-lime">
+              {isEn ? 'Contact & Collaboration' : 'Kontak & Kolaborasi'}
+            </span>
+          </div>
+          <h2
+            id="contact-heading"
+            className="mt-4 font-display text-[clamp(1.85rem,4.3vw,3.1rem)] leading-tight font-extrabold tracking-[-0.03em] text-white"
+          >
+            {isEn
+              ? 'Have a Project or Internship Opening?'
+              : 'Tertarik Ngobrol atau Ada Proyek Web?'}
+          </h2>
+          <p className="mt-3 max-w-[60ch] text-sm leading-relaxed text-white/85 sm:text-base">
+            {isEn
+              ? 'Feel free to drop a message below or reach out straight via email and social media for internship opportunities or website projects.'
+              : 'Silakan kirim pesan lewat form di bawah atau langsung sapa saya lewat email dan sosial media untuk urusan magang maupun pembuatan website.'}
+          </p>
+        </div>
+
+        {/* Form Left (7 cols) + Sticky Blueprint Direct Contact Right (5 cols) */}
+        <div className="mt-10 grid grid-cols-1 items-stretch gap-7 sm:mt-12 sm:gap-8 lg:grid-cols-12">
           {/* Right on desktop (`lg:order-2`), Direct Contact Blueprint Card */}
-          <div className="lg:sticky lg:top-24 lg:order-2 lg:col-span-5">
-            <div className="bg-blueprint-grid rounded-3xl border border-blueprint p-7 text-white shadow-xl sm:p-8">
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/12 px-3 py-1 font-mono text-xs font-bold tracking-wider text-lime uppercase">
-                KONTAK LANGSUNG
-              </span>
-
-              <p className="mt-4 font-display text-lg font-extrabold tracking-tight break-all text-white sm:text-xl md:text-2xl">
-                {contactInfo.email}
-              </p>
-
-              <p className="mt-2 text-sm leading-relaxed text-white/80">
-                Respons rata-rata dalam 24 jam kerja ({profile.location}).
-              </p>
-
-              <div className="mt-6 flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => {
-                    void copy(contactInfo.email);
-                  }}
-                  aria-label={`Salin email ${contactInfo.email} ke clipboard`}
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-blueprint-ink/15 bg-lime px-4 py-2.5 font-mono text-xs font-bold text-blueprint-ink shadow-md transition-transform hover:-translate-y-0.5"
-                >
-                  {copied ? (
-                    <>
-                      <Check aria-hidden="true" className="h-3.5 w-3.5" />
-                      <span>Email Tersalin</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy aria-hidden="true" className="h-3.5 w-3.5" />
-                      <span>Salin Email</span>
-                    </>
-                  )}
-                </button>
-                <span className="sr-only" aria-live="polite">
-                  {copied ? 'Alamat email berhasil disalin ke clipboard' : ''}
+          <div className="lg:order-2 lg:col-span-5">
+            <div className="bg-blueprint-grid flex h-full flex-col justify-between rounded-3xl border border-blueprint p-6 text-white shadow-xl sm:p-8">
+              <div>
+                <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/12 px-3 py-1 font-mono text-xs font-bold tracking-wider text-lime uppercase">
+                  {isEn ? 'DIRECT CONTACT' : 'KONTAK LANGSUNG'}
                 </span>
 
-                <a
-                  href={`mailto:${contactInfo.email}`}
-                  className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-blueprint-ink/45 px-4 py-2.5 font-mono text-xs font-semibold text-white backdrop-blur-xs transition-colors hover:border-lime hover:text-lime"
-                >
-                  <Mail aria-hidden="true" className="h-3.5 w-3.5" />
-                  <span>Aplikasi Email</span>
-                </a>
+                <p className="mt-4 font-display text-lg font-extrabold tracking-tight break-all text-white sm:text-xl md:text-2xl">
+                  {contactInfo.email}
+                </p>
+
+                <p className="mt-2 text-sm leading-relaxed text-white/80">
+                  {isEn
+                    ? `Usually replies within 24 hours (${profile.location}).`
+                    : `Biasa membalas dalam 24 jam (${profile.location}).`}
+                </p>
+
+                <div className="mt-6 flex flex-wrap items-center gap-2.5 sm:gap-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      void copy(contactInfo.email);
+                    }}
+                    aria-label={`Salin email ${contactInfo.email} ke clipboard`}
+                    className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-blueprint-ink/15 bg-lime px-4 py-2.5 font-mono text-xs font-bold text-blueprint-ink shadow-md transition-transform hover:-translate-y-0.5"
+                  >
+                    {copied ? (
+                      <>
+                        <Check aria-hidden="true" className="h-3.5 w-3.5" />
+                        <span>{isEn ? 'Email Copied' : 'Email Tersalin'}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy aria-hidden="true" className="h-3.5 w-3.5" />
+                        <span>{isEn ? 'Copy Email' : 'Salin Email'}</span>
+                      </>
+                    )}
+                  </button>
+                  <span className="sr-only" aria-live="polite">
+                    {copied ? 'Alamat email berhasil disalin ke clipboard' : ''}
+                  </span>
+
+                  <a
+                    href={`mailto:${contactInfo.email}`}
+                    className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-blueprint-ink/45 px-4 py-2.5 font-mono text-xs font-semibold text-white backdrop-blur-xs transition-colors hover:border-lime hover:text-lime"
+                  >
+                    <Mail aria-hidden="true" className="h-3.5 w-3.5" />
+                    <span>{isEn ? 'Open Mail App' : 'Aplikasi Email'}</span>
+                  </a>
+                </div>
               </div>
 
               <div className="mt-8 border-t border-white/15 pt-6">
                 <p className="font-mono text-xs font-bold tracking-[0.16em] text-lime uppercase">
-                  JEJARING SOSIAL
+                  {isEn ? 'SOCIAL CHANNELS' : 'SOSIAL MEDIA'}
                 </p>
                 <ul className="mt-4 space-y-2">
                   {contactInfo.socialLinks.map((social) => (
@@ -256,8 +299,13 @@ export function ContactSection({ formspreeId }: ContactSectionProps = {}) {
                         rel="noopener noreferrer"
                         className="group flex items-center justify-between rounded-2xl border border-white/15 bg-blueprint-ink/35 px-4 py-2.5 text-sm backdrop-blur-xs transition-all hover:border-lime hover:bg-blueprint-ink/55"
                       >
-                        <span className="font-semibold text-white group-hover:text-lime">
-                          {social.label}
+                        <span className="inline-flex items-center gap-2.5 font-semibold text-white group-hover:text-lime">
+                          <SocialBrandLogo
+                            label={social.label}
+                            logoUrl={social.logoUrl}
+                            className="h-5 w-5 rounded-md bg-white p-0.5"
+                          />
+                          <span>{social.label}</span>
                         </span>
                         <span className="inline-flex items-center gap-1.5 font-mono text-xs text-white/75 group-hover:text-lime">
                           <span>{social.handle}</span>
@@ -276,7 +324,7 @@ export function ContactSection({ formspreeId }: ContactSectionProps = {}) {
 
           {/* Left on desktop (`lg:order-1`): Clean Bento Formspree Card */}
           <div className="lg:order-1 lg:col-span-7">
-            <div className="rounded-3xl border border-border bg-surface p-6 shadow-sm sm:p-8 lg:p-10">
+            <div className="flex h-full flex-col justify-center rounded-3xl border border-border bg-surface p-5 shadow-sm sm:p-8 lg:p-10">
               {status === 'success' ? (
                 <div role="status" aria-live="polite" className="py-8">
                   <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-lime text-blueprint-ink shadow-sm">
@@ -323,7 +371,8 @@ export function ContactSection({ formspreeId }: ContactSectionProps = {}) {
                       htmlFor="contact-name"
                       className="block font-mono text-xs font-semibold tracking-wider text-ink uppercase"
                     >
-                      Nama Lengkap <span className="text-blueprint">*</span>
+                      {isEn ? 'Full Name' : 'Nama Lengkap'}{' '}
+                      <span className="text-blueprint">*</span>
                     </label>
                     <input
                       ref={nameInputRef}
@@ -340,7 +389,9 @@ export function ContactSection({ formspreeId }: ContactSectionProps = {}) {
                       aria-describedby={
                         errors.name ? 'contact-name-error' : undefined
                       }
-                      placeholder="Mis. Budi Santoso"
+                      placeholder={
+                        isEn ? 'e.g. Budi Santoso' : 'Mis. Budi Santoso'
+                      }
                       className={cn(
                         'mt-2 w-full rounded-2xl border bg-surface-elevated/55 px-4 py-3 text-sm text-ink placeholder:text-muted/70 focus-visible:border-blueprint focus-visible:bg-surface focus-visible:ring-4 focus-visible:ring-blueprint/15 focus-visible:outline-none',
                         errors.name ? 'border-error' : 'border-border',
@@ -362,7 +413,8 @@ export function ContactSection({ formspreeId }: ContactSectionProps = {}) {
                       htmlFor="contact-email"
                       className="block font-mono text-xs font-semibold tracking-wider text-ink uppercase"
                     >
-                      Alamat Email <span className="text-blueprint">*</span>
+                      {isEn ? 'Email Address' : 'Alamat Email'}{' '}
+                      <span className="text-blueprint">*</span>
                     </label>
                     <input
                       ref={emailInputRef}
@@ -379,7 +431,9 @@ export function ContactSection({ formspreeId }: ContactSectionProps = {}) {
                       aria-describedby={
                         errors.email ? 'contact-email-error' : undefined
                       }
-                      placeholder="nama@perusahaan.com"
+                      placeholder={
+                        isEn ? 'name@company.com' : 'nama@perusahaan.com'
+                      }
                       className={cn(
                         'mt-2 w-full rounded-2xl border bg-surface-elevated/55 px-4 py-3 text-sm text-ink placeholder:text-muted/70 focus-visible:border-blueprint focus-visible:bg-surface focus-visible:ring-4 focus-visible:ring-blueprint/15 focus-visible:outline-none',
                         errors.email ? 'border-error' : 'border-border',
@@ -401,14 +455,16 @@ export function ContactSection({ formspreeId }: ContactSectionProps = {}) {
                       htmlFor="contact-message"
                       className="block font-mono text-xs font-semibold tracking-wider text-ink uppercase"
                     >
-                      Pesan / Kebutuhan Proyek{' '}
+                      {isEn
+                        ? 'Message / Project Details'
+                        : 'Pesan / Kebutuhan Proyek'}{' '}
                       <span className="text-blueprint">*</span>
                     </label>
                     <textarea
                       ref={messageInputRef}
                       id="contact-message"
                       name="message"
-                      rows={5}
+                      rows={6}
                       required
                       value={values.message}
                       onChange={(e) =>
@@ -418,7 +474,11 @@ export function ContactSection({ formspreeId }: ContactSectionProps = {}) {
                       aria-describedby={
                         errors.message ? 'contact-message-error' : undefined
                       }
-                      placeholder="Ceritakan secara singkat proyek, posisi magang, atau kolaborasi yang ingin didiskusikan..."
+                      placeholder={
+                        isEn
+                          ? 'Briefly share the internship role, website project, or question you would like to discuss...'
+                          : 'Tulis singkat soal info magang, kebutuhan website, atau hal yang ingin didiskusikan...'
+                      }
                       className={cn(
                         'mt-2 w-full resize-y rounded-2xl border bg-surface-elevated/55 px-4 py-3 text-sm leading-relaxed text-ink placeholder:text-muted/70 focus-visible:border-blueprint focus-visible:bg-surface focus-visible:ring-4 focus-visible:ring-blueprint/15 focus-visible:outline-none',
                         errors.message ? 'border-error' : 'border-border',
@@ -496,7 +556,9 @@ export function ContactSection({ formspreeId }: ContactSectionProps = {}) {
 
                   <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
                     <p className="font-mono text-xs text-muted">
-                      * Wajib diisi · Dilindungi filter anti-spam
+                      {isEn
+                        ? '* Required · Protected by anti-spam filter'
+                        : '* Wajib diisi · Dilindungi filter anti-spam'}
                     </p>
 
                     <Button
@@ -515,7 +577,7 @@ export function ContactSection({ formspreeId }: ContactSectionProps = {}) {
                         </>
                       ) : (
                         <>
-                          <span>Kirim Pesan</span>
+                          <span>{isEn ? 'Send Message' : 'Kirim Pesan'}</span>
                           <Send aria-hidden="true" className="h-4 w-4" />
                         </>
                       )}

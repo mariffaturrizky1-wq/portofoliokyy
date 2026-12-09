@@ -3,34 +3,32 @@ import { describe, expect, it } from 'vitest';
 import { AboutSkillsSection } from './AboutSkillsSection';
 
 describe('AboutSkillsSection', () => {
-  it('renders bio, 3 experience timeline items, and 4 grouped skill categories', () => {
+  it('renders bio, 3 experience timeline items, and supporting ecosystem tools', () => {
     render(<AboutSkillsSection />);
 
     expect(
       screen.getByRole('heading', {
         level: 2,
-        name: /Fondasi Teknis & Perjalanan/i,
+        name: /Tentang Saya & Perjalanan Kuliah/i,
       }),
     ).toBeInTheDocument();
 
     expect(
-      screen.getByText(/Mahasiswa semester 5 yang berfokus pada pengembangan/i),
+      screen.getByText(/Saya mahasiswa Informatika semester 5/i),
     ).toBeInTheDocument();
 
     expect(
-      screen.getByText('Full Stack Web Developer (Semester 5)'),
+      screen.getByText('Belajar React, Laravel & Tailwind (Semester 5)'),
     ).toBeInTheDocument();
     expect(
-      screen.getByText('Backend & Web Developer (Semester 2 – 4)'),
+      screen.getByText('Proyek Web PHP & CodeIgniter 4 (Semester 2 – 4)'),
     ).toBeInTheDocument();
     expect(
       screen.getByText('Dasar Pemrograman & Web (Semester 1)'),
     ).toBeInTheDocument();
 
-    expect(screen.getByText('Frontend Development')).toBeInTheDocument();
-    expect(screen.getByText('Backend Development')).toBeInTheDocument();
-    expect(screen.getByText('Database & Fundamentals')).toBeInTheDocument();
-    expect(screen.getByText('Tooling & Workflow')).toBeInTheDocument();
-    expect(screen.getByText('CodeIgniter 4 (CI 4)')).toBeInTheDocument();
+    expect(screen.getByText('CodeIgniter 4')).toBeInTheDocument();
+    expect(screen.getByText('MySQL Database')).toBeInTheDocument();
+    expect(screen.getByText('Git & GitHub')).toBeInTheDocument();
   });
 });

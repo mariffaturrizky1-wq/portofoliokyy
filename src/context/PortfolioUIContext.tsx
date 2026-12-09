@@ -8,9 +8,31 @@ import {
   type ReactNode,
 } from 'react';
 
+export type PortfolioLocale = 'id' | 'en';
+
+const LOCALE_STORAGE_KEY = 'mmr_locale_v1';
+
+function readStoredLocale(): PortfolioLocale {
+  if (typeof window === 'undefined') {
+    return 'id';
+  }
+  try {
+    const saved = window.localStorage.getItem(LOCALE_STORAGE_KEY);
+    if (saved === 'id' || saved === 'en') {
+      return saved;
+    }
+  } catch {
+    // Ignore storage restrictions
+  }
+  return 'id';
+}
+
 interface PortfolioUIContextValue {
   isCommandOpen: boolean;
   isResumeOpen: boolean;
+  locale: PortfolioLocale;
+  setLocale: (locale: PortfolioLocale) => void;
+  toggleLocale: () => void;
   openCommandPalette: () => void;
   closeCommandPalette: () => void;
   openResumeModal: () => void;
@@ -20,6 +42,9 @@ interface PortfolioUIContextValue {
 const defaultContextValue: PortfolioUIContextValue = {
   isCommandOpen: false,
   isResumeOpen: false,
+  locale: 'id',
+  setLocale: () => undefined,
+  toggleLocale: () => undefined,
   openCommandPalette: () => undefined,
   closeCommandPalette: () => undefined,
   openResumeModal: () => undefined,
@@ -32,6 +57,25 @@ const PortfolioUIContext =
 export function PortfolioUIProvider({ children }: { children: ReactNode }) {
   const [isCommandOpen, setIsCommandOpen] = useState(false);
   const [isResumeOpen, setIsResumeOpen] = useState(false);
+  const [locale, setLocaleState] = useState<PortfolioLocale>(() =>
+    readStoredLocale(),
+  );
+
+  const setLocale = useCallback((nextLocale: PortfolioLocale) => {
+    setLocaleState(nextLocale);
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = nextLocale;
+    }
+    try {
+      window.localStorage.setItem(LOCALE_STORAGE_KEY, nextLocale);
+    } catch {
+      // Ignore storage restrictions
+    }
+  }, []);
+
+  const toggleLocale = useCallback(() => {
+    setLocale(locale === 'id' ? 'en' : 'id');
+  }, [locale, setLocale]);
 
   const openCommandPalette = useCallback(() => {
     setIsResumeOpen(false);
@@ -51,7 +95,6 @@ export function PortfolioUIProvider({ children }: { children: ReactNode }) {
     setIsResumeOpen(false);
   }, []);
 
-  // Global Ctrl+K / Cmd+K shortcut listener
   useEffect(() => {
     const handleGlobalKeyDown = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
@@ -71,6 +114,9 @@ export function PortfolioUIProvider({ children }: { children: ReactNode }) {
     () => ({
       isCommandOpen,
       isResumeOpen,
+      locale,
+      setLocale,
+      toggleLocale,
       openCommandPalette,
       closeCommandPalette,
       openResumeModal,
@@ -81,8 +127,11 @@ export function PortfolioUIProvider({ children }: { children: ReactNode }) {
       closeResumeModal,
       isCommandOpen,
       isResumeOpen,
+      locale,
       openCommandPalette,
       openResumeModal,
+      setLocale,
+      toggleLocale,
     ],
   );
 

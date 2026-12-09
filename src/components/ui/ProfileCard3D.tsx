@@ -12,6 +12,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
+import { usePortfolioUI } from '../../context/PortfolioUIContext';
 import { profile } from '../../data/profile';
 
 interface PhysicsState {
@@ -39,6 +40,8 @@ function clamp(value: number, min: number, max: number): number {
  */
 export function ProfileCard3D() {
   const osReducedMotion = useReducedMotion();
+  const { locale } = usePortfolioUI();
+  const isEn = locale === 'en';
   const [forceInteractive3D, setForceInteractive3D] = useState(false);
   const [isGrabbing, setIsGrabbing] = useState(false);
 
@@ -256,7 +259,7 @@ export function ProfileCard3D() {
   };
 
   return (
-    <div className="relative mx-auto flex w-full max-w-[310px] flex-col items-center select-none">
+    <div className="relative mx-auto flex w-full max-w-[272px] flex-col items-center select-none sm:max-w-[295px]">
       <div style={{ perspective: 1100 }} className="w-full">
         <motion.div
           ref={cardRef}
@@ -349,11 +352,13 @@ export function ProfileCard3D() {
             {/* Floating Identity Overlay Inside Glass Card */}
             <div className="pointer-events-none absolute right-3 bottom-3 left-3 z-20 text-left text-white">
               <p className="font-display text-lg leading-tight font-extrabold tracking-tight drop-shadow-xs">
-                Full Stack Dev
+                Web Developer
               </p>
               <p className="mt-0.5 flex items-center gap-1 font-mono text-[11px] text-lime">
                 <MapPin aria-hidden="true" className="h-3 w-3" />
-                <span>Bumiayu · Sem 5</span>
+                <span>
+                  {isEn ? 'Bumiayu · Sem 5' : 'Bumiayu · Semester 5'}
+                </span>
               </p>
             </div>
           </div>
@@ -371,10 +376,16 @@ export function ProfileCard3D() {
               <Hand aria-hidden="true" className="h-3 w-3 text-lime" />
               <span>
                 {shouldReduceMotion
-                  ? 'MODE HEMAT GERAK'
+                  ? isEn
+                    ? 'REDUCED MOTION'
+                    : 'MODE HEMAT GERAK'
                   : isGrabbing
-                    ? 'LEPAS UNTUK MENGAYUN'
-                    : 'TARIK / GESER KARTU 3D'}
+                    ? isEn
+                      ? 'RELEASE TO SWING'
+                      : 'LEPAS UNTUK MENGAYUN'
+                    : isEn
+                      ? 'DRAG / TILT 3D CARD'
+                      : 'TARIK / GESER KARTU 3D'}
               </span>
             </span>
             <span className="h-2 w-2 rounded-full bg-lime" />

@@ -1,12 +1,4 @@
-import {
-  ArrowRight,
-  Code2,
-  Database,
-  FileText,
-  Layers,
-  Mail,
-  Paintbrush,
-} from 'lucide-react';
+import { ArrowRight, FileText, Mail } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import {
   useEffect,
@@ -16,6 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 import { usePortfolioUI } from '../../context/PortfolioUIContext';
+import { getBeachPreset } from '../../data/backgrounds';
 import { contactInfo } from '../../data/contact';
 import { profile } from '../../data/profile';
 import { projects } from '../../data/projects';
@@ -23,14 +16,22 @@ import {
   ensureGsapPlugins,
   isReducedMotionPreferred,
 } from '../../utils/gsapSetup';
+import { SocialBrandLogo, TechBrandLogo } from '../ui/BrandLogo';
 import { Button } from '../ui/Button';
 import { ProfileCard3D } from '../ui/ProfileCard3D';
 
-const KINETIC_WORDS = [
-  'terstruktur.',
-  'responsif.',
-  'fungsional.',
-  'skalabel.',
+const KINETIC_WORDS_ID = [
+  'rapi.',
+  'cepat.',
+  'jelas.',
+  'siap pakai.',
+] as const;
+
+const KINETIC_WORDS_EN = [
+  'clean.',
+  'fast.',
+  'clear.',
+  'ready to use.',
 ] as const;
 
 interface FloatingStickerSpec {
@@ -46,66 +47,77 @@ interface FloatingStickerSpec {
 }
 
 /**
- * Orbiting asymmetrically around Rizky's 3D Photo Card on the right workbench
- * (instead of symmetric browser corners) — draggable with `motion/react` spring snap!
+ * Positioned comfortably outside the 295px 3D Profile Card perimeter
+ * so stickers frame Rizky's photo card without covering MMR.DEV or footer text.
  */
 const COLLAGE_TECH_STICKERS: readonly FloatingStickerSpec[] = [
   {
-    id: 'sticker-react',
-    category: 'FRONTEND UI',
-    title: 'React 19',
-    badge: 'SPA',
+    id: 'sticker-html-css',
+    category: 'WEB CORE',
+    title: 'HTML & CSS',
+    badge: 'UI',
     tone: 'white',
-    positionClass: '-top-5 -left-3 sm:-left-8',
-    initialRotate: -9,
+    positionClass: '-top-6 -left-6 xl:-left-9',
+    initialRotate: -8,
     floatDuration: 4.1,
-    icon: <Code2 aria-hidden="true" className="h-4 w-4 text-blueprint" />,
+    icon: <TechBrandLogo brand="html" className="h-5 w-5" />,
   },
   {
     id: 'sticker-laravel',
-    category: 'REST & MVC',
-    title: 'Laravel',
-    badge: 'API',
+    category: 'BACKEND',
+    title: 'PHP & Laravel',
+    badge: 'MVC',
     tone: 'amber',
-    positionClass: 'top-10 -right-3 sm:-right-8',
-    initialRotate: 8,
+    positionClass: 'top-14 -right-6 xl:-right-9',
+    initialRotate: 7,
     floatDuration: 4.7,
-    icon: <Layers aria-hidden="true" className="h-4 w-4 text-blueprint-ink" />,
+    icon: <TechBrandLogo brand="laravel" className="h-5 w-5" />,
   },
   {
-    id: 'sticker-ci4',
-    category: 'BACKEND & DB',
-    title: 'CI 4 & MySQL',
-    badge: 'SQL',
+    id: 'sticker-react',
+    category: 'FRONTEND',
+    title: 'React UI',
+    badge: 'JSX',
     tone: 'white',
-    positionClass: 'bottom-14 -left-3 sm:-left-9',
-    initialRotate: 7,
+    positionClass: 'bottom-20 -left-7 xl:-left-10',
+    initialRotate: 6,
     floatDuration: 4.4,
-    icon: <Database aria-hidden="true" className="h-4 w-4 text-blueprint" />,
+    icon: <TechBrandLogo brand="react" className="h-5 w-5" />,
   },
   {
     id: 'sticker-tailwind',
-    category: 'DESIGN TOKENS',
-    title: 'Tailwind v4',
+    category: 'STYLING',
+    title: 'Tailwind CSS',
     badge: 'CSS',
     tone: 'white',
-    positionClass: '-bottom-5 -right-2 sm:-right-6',
-    initialRotate: -7,
+    positionClass: '-bottom-6 -right-5 xl:-right-8',
+    initialRotate: -6,
     floatDuration: 3.8,
-    icon: <Paintbrush aria-hidden="true" className="h-4 w-4 text-blueprint" />,
+    icon: <TechBrandLogo brand="tailwind" className="h-5 w-5" />,
   },
 ];
 
 export function HeroSection() {
   const sectionRef = useRef<HTMLElement>(null);
+  const bgImageRef = useRef<HTMLImageElement>(null);
   const shouldReduceMotion = useReducedMotion();
-  const { openResumeModal } = usePortfolioUI();
+  const { openResumeModal, locale } = usePortfolioUI();
+  const isEn = locale === 'en';
+  const cliffsWallpaper = getBeachPreset('cliffs');
 
+  const kineticWords = isEn ? KINETIC_WORDS_EN : KINETIC_WORDS_ID;
   const [wordIndex, setWordIndex] = useState(0);
-  const [displayedText, setDisplayedText] = useState<string>(KINETIC_WORDS[0]);
+  const [charCount, setCharCount] = useState<number>(
+    KINETIC_WORDS_ID[0].length,
+  );
   const [isDeleting, setIsDeleting] = useState(false);
 
-  // GSAP Staggered Timeline Entrance for Hero Workbench
+  const currentFullWord = kineticWords[wordIndex % kineticWords.length];
+  const displayedText = currentFullWord.slice(
+    0,
+    Math.min(charCount, currentFullWord.length),
+  );
+
   useEffect(() => {
     const el = sectionRef.current;
     if (!el || isReducedMotionPreferred()) {
@@ -115,13 +127,31 @@ export function HeroSection() {
     const gsap = ensureGsapPlugins();
     const ctx = gsap.context(() => {
       gsap.from('.gsap-hero-item', {
-        y: 28,
+        y: 26,
         opacity: 0,
-        duration: 0.72,
+        duration: 0.7,
         stagger: 0.09,
         ease: 'power3.out',
         clearProps: 'transform,opacity',
       });
+
+      if (bgImageRef.current) {
+        gsap.fromTo(
+          bgImageRef.current,
+          { yPercent: -4, scale: 1.12 },
+          {
+            yPercent: 16,
+            scale: 1.04,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: el,
+              start: 'top top',
+              end: 'bottom top',
+              scrub: 0.5,
+            },
+          },
+        );
+      }
     }, el);
 
     return () => {
@@ -129,36 +159,38 @@ export function HeroSection() {
     };
   }, []);
 
-  // Kinetic Typewriter Italic Serif Cycle
   useEffect(() => {
     if (shouldReduceMotion) {
       return;
     }
 
-    const currentFullWord = KINETIC_WORDS[wordIndex];
-    const typingSpeed = isDeleting ? 46 : 82;
+    const typingSpeed = isDeleting ? 48 : 86;
 
     const timer = window.setTimeout(() => {
       if (!isDeleting) {
-        if (displayedText.length < currentFullWord.length) {
-          setDisplayedText(
-            currentFullWord.slice(0, displayedText.length + 1),
-          );
+        if (charCount < currentFullWord.length) {
+          setCharCount((prev) => prev + 1);
         } else {
           window.setTimeout(() => setIsDeleting(true), 1500);
         }
-      } else if (displayedText.length > 0) {
-        setDisplayedText(currentFullWord.slice(0, displayedText.length - 1));
+      } else if (charCount > 0) {
+        setCharCount((prev) => prev - 1);
       } else {
         setIsDeleting(false);
-        setWordIndex((prev) => (prev + 1) % KINETIC_WORDS.length);
+        setWordIndex((prev) => (prev + 1) % kineticWords.length);
       }
     }, typingSpeed);
 
     return () => {
       window.clearTimeout(timer);
     };
-  }, [displayedText, isDeleting, shouldReduceMotion, wordIndex]);
+  }, [
+    charCount,
+    currentFullWord.length,
+    isDeleting,
+    kineticWords.length,
+    shouldReduceMotion,
+  ]);
 
   const handleAnchorClick = (
     event: MouseEvent<HTMLAnchorElement>,
@@ -182,35 +214,66 @@ export function HeroSection() {
   return (
     <section
       ref={sectionRef}
+      id="home"
       aria-labelledby="hero-heading"
-      className="bg-blueprint-grid relative -mt-18 overflow-x-clip pt-28 pb-20 text-white sm:pt-32 sm:pb-28"
+      className="bg-blueprint-grid relative -mt-16 overflow-x-clip pt-24 pb-20 text-white sm:-mt-18 sm:pt-32 sm:pb-28"
     >
-      <div className="mx-auto max-w-7xl px-6 xl:pr-20">
-        {/* Asymmetric 12-Column Split Workbench (Left 7 Cols Typography + Right 5 Cols 3D Photo & Sticker Deck) */}
-        <div className="grid grid-cols-1 items-center gap-14 lg:grid-cols-12 lg:gap-10">
-          {/* === LEFT 7 COLUMNS: KINETIC EDITORIAL HEADLINE & MINI-BENTO METRICS === */}
+      {/* Beach Wallpaper #1 (Cliffs & Ocean Mist) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+      >
+        <img
+          ref={bgImageRef}
+          src={cliffsWallpaper.imageUrl}
+          alt=""
+          loading="eager"
+          decoding="async"
+          className="h-full w-full scale-110 object-cover object-center will-change-transform"
+        />
+        <div
+          className="absolute inset-0"
+          style={{ background: cliffsWallpaper.heroOverlayStyle }}
+        />
+        <div
+          className="absolute inset-0 opacity-28"
+          style={{
+            backgroundImage:
+              'linear-gradient(to right, rgba(247, 245, 240, 0.10) 1px, transparent 1px), linear-gradient(to bottom, rgba(247, 245, 240, 0.10) 1px, transparent 1px)',
+            backgroundSize: '120px 120px',
+          }}
+        />
+      </div>
+
+      <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-6 xl:px-10">
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-8">
+          {/* === LEFT 7 COLUMNS: HUMAN-TONED HEADLINE, CTAS & METRICS === */}
           <div className="lg:col-span-7">
-            <div className="gsap-hero-item inline-flex items-center gap-2.5 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 font-mono text-xs font-semibold tracking-wider text-white uppercase shadow-md backdrop-blur-md">
+            <div className="gsap-hero-item inline-flex items-center gap-2.5 rounded-full border border-white/25 bg-blueprint-ink/50 px-3.5 py-1.5 font-mono text-[11px] font-semibold tracking-wider text-white uppercase shadow-md backdrop-blur-md sm:px-4 sm:text-xs">
               <span
                 aria-hidden="true"
-                className="h-2 w-2 rounded-full bg-lime shadow-[0_0_10px_#FFC436]"
+                className="h-2 w-2 shrink-0 rounded-full bg-lime shadow-[0_0_10px_#FFC436]"
               />
-              <span>{profile.availability}</span>
+              <span>
+                {isEn
+                  ? (profile.availabilityEn ?? profile.availability)
+                  : profile.availability}
+              </span>
             </div>
 
-            <h1 id="hero-heading" className="gsap-hero-item mt-6">
-              <span className="block font-mono text-xs font-bold tracking-[0.2em] text-lime uppercase sm:text-sm">
+            <h1 id="hero-heading" className="gsap-hero-item mt-5 sm:mt-6">
+              <span className="block font-mono text-xs font-bold tracking-[0.16em] text-lime uppercase sm:text-sm">
                 {profile.name} · {profile.role}
               </span>
 
-              <span className="mt-3 block font-display text-[clamp(2.25rem,5.4vw,4.9rem)] leading-[1.02] font-extrabold tracking-[-0.035em] text-white drop-shadow-[0_6px_0_rgba(4,25,22,0.3)]">
-                Merancang sistem
+              <span className="mt-2.5 block font-display text-[clamp(2.05rem,5.3vw,4.7rem)] leading-[1.04] font-extrabold tracking-[-0.035em] text-white drop-shadow-[0_6px_0_rgba(4,25,22,0.3)] sm:mt-3">
+                {isEn ? 'Building websites' : 'Bikin website'}
               </span>
 
-              <span className="mt-1 block font-display text-[clamp(2.25rem,5.4vw,4.9rem)] leading-[1.05] font-extrabold tracking-[-0.035em] text-lime drop-shadow-[0_6px_0_rgba(4,25,22,0.3)]">
-                web yang{' '}
-                <span className="inline-block font-serif text-[1.12em] font-normal italic text-white underline decoration-lime decoration-2 underline-offset-8">
-                  {shouldReduceMotion ? KINETIC_WORDS[0] : displayedText}
+              <span className="mt-1 block font-display text-[clamp(2.05rem,5.3vw,4.7rem)] leading-[1.06] font-extrabold tracking-[-0.035em] text-lime drop-shadow-[0_6px_0_rgba(4,25,22,0.3)]">
+                {isEn ? 'that stay ' : 'yang '}
+                <span className="inline-block font-serif text-[1.1em] font-normal text-white italic underline decoration-lime decoration-2 underline-offset-8">
+                  {shouldReduceMotion ? kineticWords[0] : displayedText}
                   {!shouldReduceMotion ? (
                     <span
                       aria-hidden="true"
@@ -223,18 +286,21 @@ export function HeroSection() {
               </span>
             </h1>
 
-            <p className="gsap-hero-item mt-6 max-w-[54ch] text-base leading-relaxed text-white/85 sm:text-lg">
-              {profile.tagline}
+            <p className="gsap-hero-item mt-5 max-w-[54ch] text-sm leading-relaxed text-white/88 sm:mt-6 sm:text-lg">
+              {isEn
+                ? (profile.taglineEn ?? profile.tagline)
+                : profile.tagline}
             </p>
 
-            {/* Magnetic GSAP Pill Buttons */}
-            <div className="gsap-hero-item mt-8 flex flex-wrap items-center gap-3.5">
+            {/* Mobile-Responsive CTA Pill Buttons */}
+            <div className="gsap-hero-item mt-7 flex flex-wrap items-center gap-2.5 sm:mt-8 sm:gap-3.5">
               <Button
                 variant="primary"
                 href="/#work"
                 onClick={(event) => handleAnchorClick(event, 'work')}
+                className="px-5 py-2.5 text-xs sm:px-6 sm:py-3 sm:text-sm"
               >
-                <span>Lihat Karya</span>
+                <span>{isEn ? 'View Projects' : 'Lihat Karya'}</span>
                 <ArrowRight aria-hidden="true" className="h-4 w-4" />
               </Button>
 
@@ -242,17 +308,19 @@ export function HeroSection() {
                 variant="dark-pill"
                 href="/#contact"
                 onClick={(event) => handleAnchorClick(event, 'contact')}
+                className="px-5 py-2.5 text-xs sm:px-6 sm:py-3 sm:text-sm"
               >
                 <Mail aria-hidden="true" className="h-4 w-4 text-lime" />
-                <span>Hubungi Saya</span>
+                <span>{isEn ? 'Contact Me' : 'Hubungi Saya'}</span>
               </Button>
 
               <Button
                 variant="dark-pill"
                 onClick={openResumeModal}
+                className="px-5 py-2.5 text-xs sm:px-6 sm:py-3 sm:text-sm"
               >
                 <FileText aria-hidden="true" className="h-4 w-4 text-lime" />
-                <span>Lihat CV</span>
+                <span>{isEn ? 'View Resume' : 'Lihat CV'}</span>
               </Button>
 
               <Button
@@ -260,45 +328,49 @@ export function HeroSection() {
                 href={githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                className="px-5 py-2.5 text-xs sm:px-6 sm:py-3 sm:text-sm"
               >
-                <Code2 aria-hidden="true" className="h-4 w-4 text-lime" />
+                <SocialBrandLogo
+                  label="GitHub"
+                  className="h-4.5 w-4.5 rounded-full bg-white p-0.5"
+                />
                 <span>GitHub</span>
               </Button>
             </div>
 
-            {/* Integrated Asymmetric Hero Telemetry Strip */}
-            <div className="gsap-hero-item mt-11 grid max-w-xl grid-cols-3 gap-3 border-t border-white/15 pt-6">
-              <div className="rounded-2xl border border-white/15 bg-blueprint-ink/40 px-3.5 py-3 backdrop-blur-sm">
-                <p className="font-display text-xl font-extrabold text-lime tabular-nums sm:text-2xl">
-                  0{projects.length}+
+            {/* Quick Summary Metrics */}
+            <div className="gsap-hero-item mt-9 grid max-w-xl grid-cols-3 gap-2.5 border-t border-white/15 pt-5 sm:mt-11 sm:gap-3 sm:pt-6">
+              <div className="rounded-2xl border border-white/15 bg-blueprint-ink/40 px-3 py-2.5 backdrop-blur-sm sm:px-3.5 sm:py-3">
+                <p className="font-display text-lg font-extrabold text-lime tabular-nums sm:text-2xl">
+                  0{projects.length}
                 </p>
-                <p className="mt-0.5 font-mono text-[10px] tracking-wider text-white/75 uppercase">
-                  Studi Kasus
+                <p className="mt-0.5 font-mono text-[9px] tracking-wider text-white/75 uppercase sm:text-[10px]">
+                  {isEn ? 'Live Websites' : 'Web Online'}
                 </p>
               </div>
-              <div className="rounded-2xl border border-white/15 bg-blueprint-ink/40 px-3.5 py-3 backdrop-blur-sm">
-                <p className="font-display text-xl font-extrabold text-white tabular-nums sm:text-2xl">
+              <div className="rounded-2xl border border-white/15 bg-blueprint-ink/40 px-3 py-2.5 backdrop-blur-sm sm:px-3.5 sm:py-3">
+                <p className="font-display text-lg font-extrabold text-white tabular-nums sm:text-2xl">
                   Sem 5
                 </p>
-                <p className="mt-0.5 font-mono text-[10px] tracking-wider text-white/75 uppercase">
-                  Full Stack
+                <p className="mt-0.5 font-mono text-[9px] tracking-wider text-white/75 uppercase sm:text-[10px]">
+                  {isEn ? 'Informatics' : 'Informatika'}
                 </p>
               </div>
-              <div className="rounded-2xl border border-white/15 bg-blueprint-ink/40 px-3.5 py-3 backdrop-blur-sm">
-                <p className="font-display text-xl font-extrabold text-lime sm:text-2xl">
-                  MVC+SPA
+              <div className="rounded-2xl border border-white/15 bg-blueprint-ink/40 px-3 py-2.5 backdrop-blur-sm sm:px-3.5 sm:py-3">
+                <p className="font-display text-lg font-extrabold text-lime sm:text-2xl">
+                  {isEn ? 'Open' : 'Siap'}
                 </p>
-                <p className="mt-0.5 font-mono text-[10px] tracking-wider text-white/75 uppercase">
-                  Arsitektur
+                <p className="mt-0.5 font-mono text-[9px] tracking-wider text-white/75 uppercase sm:text-[10px]">
+                  {isEn ? 'Intern / Freelance' : 'Magang / Proyek'}
                 </p>
               </div>
             </div>
           </div>
 
-          {/* === RIGHT 5 COLUMNS: 3D PHOTO CARD COLLAGE + ORBITING DRAGGABLE STICKER DECK === */}
-          <div className="gsap-hero-item relative mx-auto w-full max-w-[400px] py-4 lg:col-span-5">
-            {/* Orbiting Draggable Tech Sticker Cards framing the 3D Photo Card */}
-            <div aria-hidden="true" className="hidden sm:block">
+          {/* === RIGHT 5 COLUMNS: 3D PHOTO CARD + NON-OVERLAPPING STICKER FRAME === */}
+          <div className="gsap-hero-item relative mx-auto w-full max-w-[450px] py-2 sm:py-6 lg:col-span-5">
+            {/* Desktop/Tablet Orbiting Stickers positioned clear of 3D card text */}
+            <div aria-hidden="true" className="hidden md:block">
               {COLLAGE_TECH_STICKERS.map((sticker) => {
                 const isAmber = sticker.tone === 'amber';
                 return (
@@ -310,9 +382,9 @@ export function HeroSection() {
                     whileHover={
                       shouldReduceMotion
                         ? undefined
-                        : { scale: 1.08, rotate: 0, zIndex: 40 }
+                        : { scale: 1.07, rotate: 0, zIndex: 40 }
                     }
-                    whileDrag={{ scale: 1.12, zIndex: 50 }}
+                    whileDrag={{ scale: 1.1, zIndex: 50 }}
                     initial={
                       shouldReduceMotion
                         ? { opacity: 1, rotate: sticker.initialRotate }
@@ -329,7 +401,7 @@ export function HeroSection() {
                             opacity: 1,
                             scale: 1,
                             rotate: sticker.initialRotate,
-                            y: [0, -8, 0],
+                            y: [0, -7, 0],
                           }
                     }
                     transition={{
@@ -341,7 +413,7 @@ export function HeroSection() {
                         ease: 'easeInOut',
                       },
                     }}
-                    className={`absolute z-30 w-38 cursor-grab rounded-2xl border p-3 shadow-[0_18px_38px_-10px_rgba(4,25,22,0.55)] select-none active:cursor-grabbing ${
+                    className={`absolute z-30 w-35 cursor-grab rounded-2xl border p-2.5 shadow-[0_18px_38px_-10px_rgba(4,25,22,0.55)] select-none active:cursor-grabbing ${
                       sticker.positionClass
                     } ${
                       isAmber
@@ -351,7 +423,7 @@ export function HeroSection() {
                   >
                     <div className="flex items-center justify-between">
                       <span
-                        className={`flex h-7 w-7 items-center justify-center rounded-lg ${
+                        className={`flex h-6 w-6 items-center justify-center rounded-lg ${
                           isAmber ? 'bg-blueprint-ink/10' : 'bg-blueprint/10'
                         }`}
                       >
@@ -361,10 +433,10 @@ export function HeroSection() {
                         {sticker.badge}
                       </span>
                     </div>
-                    <p className="mt-2.5 font-mono text-[9px] font-semibold tracking-wider uppercase opacity-65">
+                    <p className="mt-2 font-mono text-[9px] font-semibold tracking-wider uppercase opacity-65">
                       {sticker.category}
                     </p>
-                    <p className="font-display text-base leading-tight font-extrabold tracking-tight">
+                    <p className="font-display text-sm leading-tight font-extrabold tracking-tight">
                       {sticker.title}
                     </p>
                   </motion.div>
@@ -372,9 +444,21 @@ export function HeroSection() {
               })}
             </div>
 
-            {/* Centerpiece Interactive 3D Draggable Photo ID Card */}
             <div className="relative z-20">
               <ProfileCard3D />
+            </div>
+
+            {/* Clean Mobile Stack Strip (< md) so mobile screens look intentional without floating overlap */}
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2 md:hidden">
+              {COLLAGE_TECH_STICKERS.map((sticker) => (
+                <span
+                  key={sticker.id}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-blueprint-ink/55 px-3 py-1 font-mono text-[11px] font-semibold text-white backdrop-blur-sm"
+                >
+                  {sticker.icon}
+                  <span>{sticker.title}</span>
+                </span>
+              ))}
             </div>
           </div>
         </div>

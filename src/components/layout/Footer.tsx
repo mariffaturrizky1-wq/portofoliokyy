@@ -1,10 +1,16 @@
 import { ArrowUp, ArrowUpRight, Check, Copy } from 'lucide-react';
+import { usePortfolioUI } from '../../context/PortfolioUIContext';
+import { getBeachPreset } from '../../data/backgrounds';
 import { contactInfo } from '../../data/contact';
 import { profile } from '../../data/profile';
 import { useClipboard } from '../../hooks/useClipboard';
+import { SocialBrandLogo } from '../ui/BrandLogo';
 
 export function Footer() {
   const { copied, copy } = useClipboard();
+  const { locale } = usePortfolioUI();
+  const isEn = locale === 'en';
+  const aerialWallpaper = getBeachPreset('aerial');
   const currentYear = new Date().getFullYear();
 
   const handleScrollTop = () => {
@@ -19,8 +25,25 @@ export function Footer() {
   };
 
   return (
-    <footer className="bg-blueprint-grid relative overflow-hidden rounded-t-[2.5rem] border-t border-white/20 text-white">
-      <div className="mx-auto max-w-7xl px-6 py-16 lg:py-20 xl:pr-20">
+    <footer className="bg-blueprint-grid relative overflow-hidden border-t border-white/15 text-white">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+      >
+        <img
+          src={aerialWallpaper.imageUrl}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="h-full w-full object-cover object-bottom"
+        />
+        <div
+          className="absolute inset-0"
+          style={{ background: aerialWallpaper.showcaseOverlayStyle }}
+        />
+      </div>
+
+      <div className="relative z-10 mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:py-18 xl:px-10">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <div className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-blueprint-ink/40 p-1 backdrop-blur-sm">
@@ -58,12 +81,12 @@ export function Footer() {
                 {copied ? (
                   <>
                     <Check aria-hidden="true" className="h-3.5 w-3.5" />
-                    <span>Email Disalin</span>
+                    <span>{isEn ? 'Email Copied' : 'Email Disalin'}</span>
                   </>
                 ) : (
                   <>
                     <Copy aria-hidden="true" className="h-3.5 w-3.5" />
-                    <span>Salin Email</span>
+                    <span>{isEn ? 'Copy Email' : 'Salin Email'}</span>
                   </>
                 )}
               </button>
@@ -75,7 +98,7 @@ export function Footer() {
 
           <div className="lg:col-span-5">
             <p className="font-mono text-xs font-semibold tracking-[0.18em] text-lime uppercase">
-              Kanal &amp; Sosial Media
+              {isEn ? 'Channels & Social Media' : 'Kanal & Sosial Media'}
             </p>
             <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-2">
               {contactInfo.socialLinks.map((social) => (
@@ -86,7 +109,14 @@ export function Footer() {
                     rel="noopener noreferrer"
                     className="group inline-flex w-full items-center justify-between rounded-2xl border border-white/15 bg-blueprint-ink/35 px-4 py-2.5 text-sm font-medium text-white/90 backdrop-blur-xs transition-all hover:border-lime hover:bg-blueprint-ink/60 hover:text-lime"
                   >
-                    <span>{social.label}</span>
+                    <span className="inline-flex items-center gap-2.5">
+                      <SocialBrandLogo
+                        label={social.label}
+                        logoUrl={social.logoUrl}
+                        className="h-5 w-5 rounded-md bg-white p-0.5"
+                      />
+                      <span>{social.label}</span>
+                    </span>
                     <ArrowUpRight
                       aria-hidden="true"
                       className="h-4 w-4 text-white/60 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-lime"
@@ -100,7 +130,8 @@ export function Footer() {
 
         <div className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-white/15 pt-6 sm:flex-row sm:items-center">
           <p className="font-mono text-xs text-white/75 tabular-nums">
-            &copy; {currentYear} {profile.name}. Seluruh hak cipta dilindungi.
+            &copy; {currentYear} {profile.name}.{' '}
+            {isEn ? 'All rights reserved.' : 'Seluruh hak cipta dilindungi.'}
           </p>
 
           <button
@@ -108,7 +139,7 @@ export function Footer() {
             onClick={handleScrollTop}
             className="group inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/20 bg-blueprint-ink/40 px-4 py-2 font-mono text-xs font-semibold text-white transition-colors hover:border-lime hover:text-lime"
           >
-            <span>Kembali ke Atas</span>
+            <span>{isEn ? 'Back to Top' : 'Kembali ke Atas'}</span>
             <ArrowUp
               aria-hidden="true"
               className="h-3.5 w-3.5 text-lime transition-transform duration-200 group-hover:-translate-y-0.5"

@@ -4,43 +4,52 @@ import { describe, expect, it } from 'vitest';
 import { WorkGallerySection } from './WorkGallerySection';
 
 describe('WorkGallerySection category filtering', () => {
-  it('displays all 4 projects by default and filters accurately by category', async () => {
+  it('displays all 3 GitHub projects + GitHub archive card by default and filters accurately by category', async () => {
     render(
       <MemoryRouter>
         <WorkGallerySection />
       </MemoryRouter>,
     );
 
-    const allFilterBtn = screen.getByRole('button', { name: /Semua/i });
+    const allFilterBtn = screen.getByRole('button', { name: /^Semua$/i });
     expect(allFilterBtn).toHaveAttribute('aria-pressed', 'true');
 
     expect(
-      screen.getByText('Sistem Manajemen Inventaris & Transaksi'),
-    ).toBeInTheDocument();
+      screen.getByRole('link', {
+        name: /Buka website WebGIS Pemetaan Bengkel Wilayah Bumiayu/i,
+      }),
+    ).toHaveAttribute('href', 'https://gisbengkel.infinityfreeapp.com/');
     expect(
-      screen.getByText('Aplikasi Web Enkripsi & Dekripsi RC5/RC6'),
-    ).toBeInTheDocument();
+      screen.getByRole('link', {
+        name: /Buka website Portal PPDB Online & Rekomendasi Jurusan/i,
+      }),
+    ).toHaveAttribute('href', 'https://moriartykyy.infinityfree.io/');
     expect(
-      screen.getByText('Sistem Informasi Administrasi Berbasis MVC'),
-    ).toBeInTheDocument();
+      screen.getByRole('link', {
+        name: /Buka website Portal Sekolah & Absensi QR WhatsApp \(SMAI T\. Huda\)/i,
+      }),
+    ).toHaveAttribute('href', 'https://smaith.vercel.app/');
     expect(
-      screen.getByText('Aplikasi Manajemen Data & Autentikasi PHP Native'),
+      screen.getByText('Arsip Repositori & Eksperimen Lainnya di GitHub'),
     ).toBeInTheDocument();
 
-    const securityFilterBtn = screen.getByRole('button', {
-      name: /Web App \/ Security/i,
+    const webGisFilterBtn = screen.getByRole('button', {
+      name: /^WebGIS$/i,
     });
-    fireEvent.click(securityFilterBtn);
+    fireEvent.click(webGisFilterBtn);
 
-    expect(securityFilterBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(webGisFilterBtn).toHaveAttribute('aria-pressed', 'true');
     expect(allFilterBtn).toHaveAttribute('aria-pressed', 'false');
 
     await waitFor(() => {
       expect(
-        screen.getByText('Aplikasi Web Enkripsi & Dekripsi RC5/RC6'),
+        screen.getByText('WebGIS Pemetaan Bengkel Wilayah Bumiayu'),
       ).toBeInTheDocument();
       expect(
-        screen.queryByText('Sistem Manajemen Inventaris & Transaksi'),
+        screen.queryByText('Portal PPDB Online & Rekomendasi Jurusan'),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByText('Arsip Repositori & Eksperimen Lainnya di GitHub'),
       ).not.toBeInTheDocument();
     });
 
@@ -48,7 +57,7 @@ describe('WorkGallerySection category filtering', () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText('Sistem Manajemen Inventaris & Transaksi'),
+        screen.getByText('Portal PPDB Online & Rekomendasi Jurusan'),
       ).toBeInTheDocument();
     });
   });

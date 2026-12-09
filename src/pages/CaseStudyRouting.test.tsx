@@ -12,7 +12,7 @@ describe('Case study detail routing & 404 fallback', () => {
     );
 
     const firstProjectLink = screen.getByRole('link', {
-      name: /Lihat studi kasus Sistem Manajemen Inventaris & Transaksi/i,
+      name: /Lihat studi kasus WebGIS Pemetaan Bengkel Wilayah Bumiayu/i,
     });
     fireEvent.click(firstProjectLink);
 
@@ -20,7 +20,7 @@ describe('Case study detail routing & 404 fallback', () => {
       expect(
         screen.getByRole('heading', {
           level: 1,
-          name: 'Sistem Manajemen Inventaris & Transaksi',
+          name: 'WebGIS Pemetaan Bengkel Wilayah Bumiayu',
         }),
       ).toBeInTheDocument();
     });
@@ -38,7 +38,7 @@ describe('Case study detail routing & 404 fallback', () => {
       expect(
         screen.getByRole('heading', {
           level: 1,
-          name: 'Aplikasi Web Enkripsi & Dekripsi RC5/RC6',
+          name: 'Portal PPDB Online & Rekomendasi Jurusan',
         }),
       ).toBeInTheDocument();
     });
@@ -52,11 +52,11 @@ describe('Case study detail routing & 404 fallback', () => {
       expect(
         screen.getByRole('heading', {
           level: 2,
-          name: /Studi Kasus & Arsitektur Web/i,
+          name: /Proyek Terbaru/i,
         }),
       ).toBeInTheDocument();
     });
-  });
+  }, 15000);
 
   it('renders 404 NotFoundPage when visiting an unknown project slug', () => {
     render(

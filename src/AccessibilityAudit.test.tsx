@@ -74,9 +74,7 @@ describe('Milestone 5 Accessibility & Semantic Audit', () => {
 
   it('maintains single H1 and accessible images on CaseStudyPage', () => {
     render(
-      <MemoryRouter
-        initialEntries={['/projects/sistem-manajemen-inventaris']}
-      >
+      <MemoryRouter initialEntries={['/projects/webgis-bengkel']}>
         <AppRoutes />
       </MemoryRouter>,
     );
@@ -84,7 +82,7 @@ describe('Milestone 5 Accessibility & Semantic Audit', () => {
     const h1Headings = screen.getAllByRole('heading', { level: 1 });
     expect(h1Headings).toHaveLength(1);
     expect(h1Headings[0]).toHaveTextContent(
-      'Sistem Manajemen Inventaris & Transaksi',
+      'WebGIS Pemetaan Bengkel Wilayah Bumiayu',
     );
 
     const images = screen.getAllByRole('img');

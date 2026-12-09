@@ -12,8 +12,8 @@ describe('Portfolio static data integrity', () => {
     expect(profile.experience.length).toBe(3);
   });
 
-  it('contains uniquely slugged projects matching declared categories', () => {
-    expect(projects.length).toBe(4);
+  it('contains uniquely slugged GitHub-integrated projects matching declared categories', () => {
+    expect(projects.length).toBe(3);
     const slugs = projects.map((project) => project.slug);
     expect(new Set(slugs).size).toBe(projects.length);
 
@@ -21,6 +21,10 @@ describe('Portfolio static data integrity', () => {
       expect(PROJECT_CATEGORIES).toContain(project.category);
       expect(project.tags.length).toBeGreaterThan(0);
       expect(project.impact.length).toBeGreaterThan(0);
+      expect(project.coverImage.endsWith('.webp')).toBe(true);
+      expect(project.liveUrl?.startsWith('https://')).toBe(true);
+      expect(project.repoUrl?.startsWith('https://github.com/')).toBe(true);
+      expect(project.githubRepo).toContain('mariffaturrizky1-wq/');
     }
   });
 
@@ -30,6 +34,7 @@ describe('Portfolio static data integrity', () => {
 
     for (const social of contactInfo.socialLinks) {
       expect(social.url.startsWith('https://')).toBe(true);
+      expect(social.logoUrl.startsWith('/images/logos/')).toBe(true);
     }
   });
 });

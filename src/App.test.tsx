@@ -23,19 +23,19 @@ describe('App layout & complete HomePage sections', () => {
     expect(
       screen.getByRole('heading', {
         level: 2,
-        name: /Studi Kasus & Arsitektur Web/i,
+        name: /Proyek Terbaru/i,
       }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole('heading', {
         level: 2,
-        name: /Fondasi Teknis & Perjalanan/i,
+        name: /Tentang Saya & Perjalanan Kuliah/i,
       }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole('heading', {
         level: 2,
-        name: /Mari Bangun Sesuatu yang Fungsional/i,
+        name: /Tertarik Ngobrol atau Ada Proyek Web\?/i,
       }),
     ).toBeInTheDocument();
     expect(

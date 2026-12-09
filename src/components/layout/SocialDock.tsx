@@ -1,53 +1,41 @@
-import {
-  AtSign,
-  Code2,
-  Globe,
-  Mail,
-  MessageSquare,
-  Share2,
-} from 'lucide-react';
+import { Mail } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import type { ReactNode } from 'react';
 import { contactInfo } from '../../data/contact';
-
-function getSocialIcon(label: string): ReactNode {
-  const lower = label.toLowerCase();
-  if (lower.includes('github')) {
-    return <Code2 aria-hidden="true" className="h-4 w-4 shrink-0" />;
-  }
-  if (lower.includes('linkedin')) {
-    return <Globe aria-hidden="true" className="h-4 w-4 shrink-0" />;
-  }
-  if (lower.includes('instagram')) {
-    return <Share2 aria-hidden="true" className="h-4 w-4 shrink-0" />;
-  }
-  if (lower.includes('tiktok')) {
-    return <MessageSquare aria-hidden="true" className="h-4 w-4 shrink-0" />;
-  }
-  return <AtSign aria-hidden="true" className="h-4 w-4 shrink-0" />;
-}
+import { SocialBrandLogo } from '../ui/BrandLogo';
 
 /**
- * Repositioned Right-Edge Floating Social Pill Dock powered by `motion/react`:
- * Anchored on the right edge and expands leftward on hover/focus so the left editorial margin stays open.
+ * Right-Edge Floating Social Pill Dock using the owner's actual social brand logos.
  */
 export function SocialDock() {
   const shouldReduceMotion = useReducedMotion();
 
-  const items = [
+  const items: Array<{
+    label: string;
+    href: string;
+    external: boolean;
+    icon: ReactNode;
+    tone: 'accent' | 'dark';
+  }> = [
     ...contactInfo.socialLinks.map((social, idx) => ({
       label: social.label,
       href: social.url,
       external: true,
-      icon: getSocialIcon(social.label),
-      tone: idx % 2 === 1 ? ('amber' as const) : ('emerald' as const),
+      icon: (
+        <SocialBrandLogo
+          label={social.label}
+          logoUrl={social.logoUrl}
+          className="h-6 w-6 rounded-lg bg-white p-0.5 shadow-2xs"
+        />
+      ),
+      tone: idx % 2 === 1 ? ('accent' as const) : ('dark' as const),
     })),
     {
       label: 'Email',
       href: `mailto:${contactInfo.email}`,
       external: false,
       icon: <Mail aria-hidden="true" className="h-4 w-4 shrink-0" />,
-      tone: 'amber' as const,
+      tone: 'accent' as const,
     },
   ];
 
@@ -57,7 +45,7 @@ export function SocialDock() {
       className="fixed top-1/2 right-4 z-30 hidden -translate-y-1/2 flex-col items-end gap-2.5 xl:flex"
     >
       {items.map((item, idx) => {
-        const isAmber = item.tone === 'amber';
+        const isAccent = item.tone === 'accent';
         return (
           <motion.a
             key={item.label}
@@ -75,8 +63,8 @@ export function SocialDock() {
               stiffness: 260,
               damping: 22,
             }}
-            className={`group flex h-11 w-11 flex-row-reverse items-center justify-start overflow-hidden rounded-2xl border shadow-lg transition-all duration-300 ease-out hover:w-36 focus-visible:w-36 ${
-              isAmber
+            className={`group flex h-11 w-11 flex-row-reverse items-center justify-start overflow-hidden rounded-2xl border shadow-lg transition-all duration-300 ease-out hover:w-38 focus-visible:w-38 ${
+              isAccent
                 ? 'border-blueprint-ink/20 bg-lime text-blueprint-ink'
                 : 'border-white/25 bg-blueprint-ink/90 text-white backdrop-blur-md'
             }`}

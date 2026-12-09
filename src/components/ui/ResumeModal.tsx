@@ -235,6 +235,16 @@ export function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
                       <p className="mt-2 font-mono text-[11px] font-semibold text-ink/80">
                         Stack: {proj.tags.join(' · ')}
                       </p>
+                      {proj.liveUrl ? (
+                        <a
+                          href={proj.liveUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-1.5 inline-block font-mono text-[11px] font-bold text-blueprint underline underline-offset-2"
+                        >
+                          Live: {proj.liveUrl.replace(/^https?:\/\//i, '').replace(/\/+$/, '')}
+                        </a>
+                      ) : null}
                     </div>
                   ))}
                 </div>

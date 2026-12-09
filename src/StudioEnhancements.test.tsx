@@ -4,12 +4,48 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AppRoutes } from './App';
 import { BlueprintCurtainIntro } from './components/layout/BlueprintCurtainIntro';
 import { CaseStudyPlayground } from './components/sections/CaseStudyPlayground';
-import { FullStackWorkflowSection } from './components/sections/FullStackWorkflowSection';
 
-describe('Studio Enhancements (Ctrl+K, CV Modal, Workflow, Live Playground, Curtain Intro)', () => {
+describe('Studio Enhancements (Translate Mode EN/ID, Ctrl+K, CV Modal, Live Playground, Curtain Intro)', () => {
   afterEach(() => {
     window.sessionStorage.clear();
+    window.localStorage.clear();
     vi.restoreAllMocks();
+  });
+
+  it('toggles Translate Mode between Indonesian (ID) and English (EN) from the Navbar pill', () => {
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    const idBtn = screen.getByRole('button', {
+      name: /Ganti bahasa ke Indonesia/i,
+    });
+    const enBtn = screen.getByRole('button', {
+      name: /Switch language to English/i,
+    });
+
+    expect(idBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(
+      screen.getByRole('heading', { level: 2, name: /Proyek Terbaru/i }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(enBtn);
+    expect(enBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(window.localStorage.getItem('mmr_locale_v1')).toBe('en');
+    expect(
+      screen.getByRole('heading', { level: 2, name: /My Latest Projects/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 2, name: /Core Tech Skills/i }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(idBtn);
+    expect(idBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(
+      screen.getByRole('heading', { level: 2, name: /Proyek Terbaru/i }),
+    ).toBeInTheDocument();
   });
 
   it('opens Command Palette via Ctrl+K, filters projects, and navigates to selected case study', async () => {
@@ -31,18 +67,18 @@ describe('Studio Enhancements (Ctrl+K, CV Modal, Workflow, Live Playground, Curt
     const searchInput = screen.getByRole('textbox', {
       name: /Cari perintah atau proyek/i,
     });
-    fireEvent.change(searchInput, { target: { value: 'RC6' } });
+    fireEvent.change(searchInput, { target: { value: 'PPDB' } });
 
-    const rc6CommandBtn = screen.getByRole('button', {
-      name: /02 — Aplikasi Web Enkripsi & Dekripsi RC5\/RC6/i,
+    const ppdbCommandBtn = screen.getByRole('button', {
+      name: /02 — Portal PPDB Online & Rekomendasi Jurusan/i,
     });
-    fireEvent.click(rc6CommandBtn);
+    fireEvent.click(ppdbCommandBtn);
 
     await waitFor(() => {
       expect(
         screen.getByRole('heading', {
           level: 1,
-          name: 'Aplikasi Web Enkripsi & Dekripsi RC5/RC6',
+          name: 'Portal PPDB Online & Rekomendasi Jurusan',
         }),
       ).toBeInTheDocument();
     });
@@ -59,7 +95,7 @@ describe('Studio Enhancements (Ctrl+K, CV Modal, Workflow, Live Playground, Curt
       </MemoryRouter>,
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /Lihat CV/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Lihat CV$/i }));
 
     const resumeDialog = await screen.findByRole('dialog', {
       name: /Curriculum Vitae — Muhammad Mariffatur Rizky/i,
@@ -81,54 +117,40 @@ describe('Studio Enhancements (Ctrl+K, CV Modal, Workflow, Live Playground, Curt
     });
   });
 
-  it('switches Full-Stack Workflow stages interactively and updates terminal artifact preview', async () => {
-    render(<FullStackWorkflowSection />);
-
-    expect(
-      screen.getByText('schema/inventory_erd.sql'),
-    ).toBeInTheDocument();
-
-    const backendTab = screen.getByRole('tab', {
-      name: /Backend REST API & Arsitektur MVC/i,
-    });
-    fireEvent.click(backendTab);
-
-    expect(backendTab).toHaveAttribute('aria-selected', 'true');
-    await waitFor(() => {
-      expect(
-        screen.getByText('app/Http/Controllers/TransactionController.php'),
-      ).toBeInTheDocument();
-    });
-  });
-
-  it('encrypts and losslessly decrypts plaintext in the RC5/RC6 CaseStudyPlayground and mutates Inventory API state', () => {
+  it('simulates WebGIS Bengkel spatial filtering, PPDB Matching Jurusan, and Web Sekolah CMS in CaseStudyPlayground', () => {
     const { rerender } = render(
-      <CaseStudyPlayground slug="rc5-rc6-encryption-app" />,
+      <CaseStudyPlayground slug="webgis-bengkel" />,
     );
 
-    const plaintextInput = screen.getByLabelText(/Plaintext Input/i);
-    fireEvent.change(plaintextInput, {
-      target: { value: 'Uji Rahasia MMR 2026' },
+    expect(screen.getByTestId('webgis-count-badge')).toHaveTextContent(
+      '4 TITIK AKTIF',
+    );
+    fireEvent.click(screen.getByRole('button', { name: /^Bumiayu$/i }));
+    expect(screen.getByTestId('webgis-count-badge')).toHaveTextContent(
+      '2 TITIK AKTIF',
+    );
+
+    rerender(<CaseStudyPlayground slug="ppdb-online" />);
+    expect(screen.getByTestId('ppdb-recommended-major')).toHaveTextContent(
+      /RPL — Rekayasa Perangkat Lunak/i,
+    );
+    fireEvent.change(
+      screen.getByLabelText(/Minat Jaringan & Infrastruktur/i),
+      { target: { value: '96' } },
+    );
+    expect(screen.getByTestId('ppdb-recommended-major')).toHaveTextContent(
+      /TKJ — Teknik Komputer & Jaringan/i,
+    );
+
+    rerender(<CaseStudyPlayground slug="web-sekolah" />);
+    const input = screen.getByLabelText(/Judul pengumuman sekolah baru/i);
+    fireEvent.change(input, {
+      target: { value: 'Pengumuman Libur Semester Genap' },
     });
-
-    const hexOutput = screen.getByTestId('cipher-hex-output');
-    expect(hexOutput.textContent?.length).toBeGreaterThan(10);
-
-    fireEvent.click(
-      screen.getByRole('button', { name: /Uji Dekripsi Balik/i }),
-    );
-    expect(screen.getByText(/Uji Rahasia MMR 2026/i)).toBeInTheDocument();
-
-    rerender(<CaseStudyPlayground slug="sistem-manajemen-inventaris" />);
-    expect(screen.getByText('14')).toBeInTheDocument();
-
-    fireEvent.click(
-      screen.getByRole('button', {
-        name: /Tambah stok ThinkPad T14 Gen 4/i,
-      }),
-    );
-    expect(screen.getByText('15')).toBeInTheDocument();
-    expect(screen.getByText(/201 Created/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Tambah Konten/i }));
+    expect(
+      screen.getByText('Pengumuman Libur Semester Genap'),
+    ).toBeInTheDocument();
   });
 
   it('records sessionStorage flag on BlueprintCurtainIntro and allows instant skip', () => {

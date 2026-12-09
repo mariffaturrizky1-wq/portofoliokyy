@@ -3,24 +3,31 @@ import {
   ArrowRight,
   ArrowUpRight,
   ExternalLink,
-  FolderGit2,
   Mail,
 } from 'lucide-react';
 import { useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { PageTransition } from '../components/layout/PageTransition';
 import { CaseStudyPlayground } from '../components/sections/CaseStudyPlayground';
+import { SocialBrandLogo } from '../components/ui/BrandLogo';
 import { Button } from '../components/ui/Button';
 import { Tag } from '../components/ui/Tag';
+import { usePortfolioUI } from '../context/PortfolioUIContext';
+import { getBeachPreset } from '../data/backgrounds';
 import { profile } from '../data/profile';
-import { projects } from '../data/projects';
+import { PROJECT_CATEGORY_LABELS_EN, projects } from '../data/projects';
+import { useGitHubRepoStats } from '../hooks/useGitHubRepoStats';
 import { NotFoundPage } from './NotFoundPage';
 
 export function CaseStudyPage() {
   const { slug } = useParams<{ slug: string }>();
+  const { locale } = usePortfolioUI();
+  const isEn = locale === 'en';
+  const cliffsWallpaper = getBeachPreset('cliffs');
 
   const projectIndex = projects.findIndex((item) => item.slug === slug);
   const project = projectIndex >= 0 ? projects[projectIndex] : undefined;
+  const repoStats = useGitHubRepoStats(project?.githubRepo);
 
   useEffect(() => {
     if (!project) {
@@ -45,9 +52,26 @@ export function CaseStudyPage() {
   return (
     <PageTransition key={project.slug}>
       <article className="bg-sheet-grid pb-24 lg:pb-32">
-        {/* Royal Cobalt Blueprint Case Study Hero Header */}
-        <header className="bg-blueprint-grid -mt-18 pt-28 pb-24 text-white">
-          <div className="mx-auto max-w-7xl px-6 xl:pr-20">
+        {/* Coastal Beach Background Case Study Hero Header */}
+        <header className="bg-blueprint-grid relative -mt-18 overflow-hidden pt-28 pb-24 text-white">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+          >
+            <img
+              src={cliffsWallpaper.imageUrl}
+              alt=""
+              loading="eager"
+              decoding="async"
+              className="h-full w-full object-cover object-center"
+            />
+            <div
+              className="absolute inset-0"
+              style={{ background: cliffsWallpaper.heroOverlayStyle }}
+            />
+          </div>
+
+          <div className="relative z-10 mx-auto max-w-7xl px-6 xl:pr-20">
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/15 pb-5">
               <Link
                 to="/#work"
@@ -70,19 +94,35 @@ export function CaseStudyPage() {
             <div className="mt-10">
               <div className="flex flex-wrap items-center gap-3">
                 <span className="rounded-full bg-lime px-3.5 py-1 font-mono text-xs font-extrabold text-blueprint-ink">
-                  {project.category}
+                  {isEn
+                    ? PROJECT_CATEGORY_LABELS_EN[project.category]
+                    : project.category}
                 </span>
                 <span className="rounded-full border border-white/25 bg-white/10 px-3.5 py-1 font-mono text-xs font-semibold text-white tabular-nums">
-                  TAHUN {project.year}
+                  {isEn ? `YEAR ${project.year}` : `TAHUN ${project.year}`}
                 </span>
+                {project.githubRepo ? (
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-blueprint-ink/55 px-3.5 py-1 font-mono text-xs font-semibold text-white backdrop-blur-xs">
+                    <SocialBrandLogo
+                      label="GitHub"
+                      className="h-3.5 w-3.5 rounded-full bg-white p-0.5"
+                    />
+                    <span>{project.githubRepo}</span>
+                    {repoStats?.language ? (
+                      <span className="text-lime">· {repoStats.language}</span>
+                    ) : null}
+                  </span>
+                ) : null}
               </div>
 
               <h1 className="mt-5 max-w-4xl font-display text-[clamp(2rem,5vw,4.2rem)] leading-[1.05] font-extrabold tracking-[-0.03em] text-white drop-shadow-[0_4px_0_rgba(7,16,36,0.2)]">
-                {project.title}
+                {isEn ? (project.titleEn ?? project.title) : project.title}
               </h1>
 
               <p className="mt-5 max-w-[64ch] text-base leading-relaxed text-white/88 sm:text-xl">
-                {project.summary}
+                {isEn
+                  ? (project.summaryEn ?? project.summary)
+                  : project.summary}
               </p>
 
               {project.liveUrl || project.repoUrl ? (
@@ -106,7 +146,10 @@ export function CaseStudyPage() {
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      <FolderGit2 aria-hidden="true" className="h-4 w-4" />
+                      <SocialBrandLogo
+                        label="GitHub"
+                        className="h-4.5 w-4.5 rounded-full bg-white p-0.5"
+                      />
                       <span>Lihat Repository</span>
                       <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
                     </Button>
@@ -163,11 +206,11 @@ export function CaseStudyPage() {
 
             {/* Primary Cover Artwork Frame */}
             <figure className="mt-10 rounded-3xl border border-border bg-surface p-4 shadow-sm sm:p-6">
-              <div className="overflow-hidden rounded-2xl border border-border bg-blueprint-ink">
+              <div className="overflow-hidden rounded-2xl border border-border bg-surface-elevated">
                 <img
                   src={project.coverImage}
-                  alt={`Diagram arsitektur utama ${project.title}`}
-                  className="aspect-[16/10] w-full object-cover"
+                  alt={`Tampilan asli website ${project.title}`}
+                  className="aspect-[16/10] w-full object-cover object-top"
                 />
               </div>
               <figcaption className="mt-3 flex items-center justify-between px-1 font-mono text-xs text-muted tabular-nums">
@@ -194,7 +237,9 @@ export function CaseStudyPage() {
                   Tantangan Masalah
                 </h2>
                 <p className="mt-3 text-base leading-relaxed text-muted">
-                  {project.challenge}
+                  {isEn
+                    ? (project.challengeEn ?? project.challenge)
+                    : project.challenge}
                 </p>
               </section>
 
@@ -212,7 +257,9 @@ export function CaseStudyPage() {
                   Pendekatan &amp; Solusi
                 </h2>
                 <p className="mt-3 text-base leading-relaxed text-muted">
-                  {project.solution}
+                  {isEn
+                    ? (project.solutionEn ?? project.solution)
+                    : project.solution}
                 </p>
               </section>
 
@@ -230,7 +277,10 @@ export function CaseStudyPage() {
                   Hasil &amp; Dampak
                 </h2>
                 <ul className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
-                  {project.impact.map((point, idx) => (
+                  {(isEn
+                    ? (project.impactEn ?? project.impact)
+                    : project.impact
+                  ).map((point, idx) => (
                     <li
                       key={point}
                       className="flex items-start gap-4 rounded-2xl border border-white/20 bg-blueprint-ink/35 p-5 text-base leading-relaxed text-white/95 backdrop-blur-xs"

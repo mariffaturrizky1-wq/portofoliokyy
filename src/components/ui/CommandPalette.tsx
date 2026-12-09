@@ -1,7 +1,7 @@
 import {
-  ArrowUpRight,
   Compass,
   Copy,
+  ExternalLink,
   FileText,
   FolderOpen,
   Search,
@@ -20,6 +20,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { contactInfo } from '../../data/contact';
 import { projects } from '../../data/projects';
 import { useClipboard } from '../../hooks/useClipboard';
+import { SocialBrandLogo } from './BrandLogo';
 
 interface CommandPaletteProps {
   isOpen: boolean;
@@ -97,22 +98,31 @@ export function CommandPalette({
         },
       },
       {
+        id: 'nav-skills',
+        group: 'Navigasi Halaman',
+        label: 'Lompat ke Keahlian Teknis (Skill)',
+        subtitle: 'HTML, CSS, Tailwind CSS, PHP, Laravel, & React',
+        keywords: 'skill keahlian html css tailwind php laravel react',
+        icon: <Compass aria-hidden="true" className="h-4 w-4 text-blueprint" />,
+        onSelect: () => navigateToSection('skills'),
+      },
+      {
         id: 'nav-work',
         group: 'Navigasi Halaman',
-        label: 'Lompat ke Galeri Karya',
-        subtitle: 'Section 01 — Studi Kasus & Arsitektur Web',
+        label: 'Lompat ke Galeri Proyek',
+        subtitle: 'WebGIS Bengkel, PPDB Online, & Web Sekolah',
         keywords: 'karya proyek galeri work portfolio',
         icon: <Compass aria-hidden="true" className="h-4 w-4 text-blueprint" />,
         onSelect: () => navigateToSection('work'),
       },
       {
-        id: 'nav-workflow',
+        id: 'nav-value',
         group: 'Navigasi Halaman',
-        label: 'Lompat ke Alur Kerja Full-Stack',
-        subtitle: 'Tahapan ERD Database -> REST API -> React UI -> Testing',
-        keywords: 'alur kerja workflow proses metodologi erd api',
+        label: 'Lompat ke Keunggulan & Nilai Kerja',
+        subtitle: 'Alasan memilih untuk magang & kolaborasi website',
+        keywords: 'keunggulan nilai bisnis ceo hr magang freelance value',
         icon: <Compass aria-hidden="true" className="h-4 w-4 text-blueprint" />,
-        onSelect: () => navigateToSection('workflow'),
+        onSelect: () => navigateToSection('value'),
       },
       {
         id: 'nav-about',
@@ -134,6 +144,25 @@ export function CommandPalette({
       },
     ];
 
+    const liveProjectCommands: CommandItem[] = projects
+      .filter((proj) => Boolean(proj.liveUrl))
+      .map((proj) => ({
+        id: `live-${proj.slug}`,
+        group: 'Website Proyek Live',
+        label: `Buka Web Live — ${proj.title}`,
+        subtitle: proj.liveUrl ?? '',
+        keywords: `live demo web ${proj.title} ${proj.liveUrl ?? ''}`.toLowerCase(),
+        icon: (
+          <ExternalLink aria-hidden="true" className="h-4 w-4 text-blueprint" />
+        ),
+        onSelect: () => {
+          onClose();
+          if (proj.liveUrl) {
+            window.open(proj.liveUrl, '_blank', 'noopener,noreferrer');
+          }
+        },
+      }));
+
     const projectCommands: CommandItem[] = projects.map((proj) => ({
       id: `proj-${proj.slug}`,
       group: 'Studi Kasus Proyek',
@@ -149,24 +178,33 @@ export function CommandPalette({
       },
     }));
 
-    const socialCommands: CommandItem[] = contactInfo.socialLinks
-      .slice(0, 3)
-      .map((social) => ({
+    const socialCommands: CommandItem[] = contactInfo.socialLinks.map(
+      (social) => ({
         id: `social-${social.label}`,
         group: 'Tautan Eksternal',
         label: `Buka ${social.label}`,
         subtitle: social.handle,
         keywords: `${social.label} ${social.handle} sosial`.toLowerCase(),
         icon: (
-          <ArrowUpRight aria-hidden="true" className="h-4 w-4 text-blueprint" />
+          <SocialBrandLogo
+            label={social.label}
+            logoUrl={social.logoUrl}
+            className="h-4.5 w-4.5 rounded-sm bg-white p-0.5"
+          />
         ),
         onSelect: () => {
           onClose();
           window.open(social.url, '_blank', 'noopener,noreferrer');
         },
-      }));
+      }),
+    );
 
-    return [...navCommands, ...projectCommands, ...socialCommands];
+    return [
+      ...navCommands,
+      ...liveProjectCommands,
+      ...projectCommands,
+      ...socialCommands,
+    ];
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [copy, location.pathname, navigate, onClose, onOpenResume]);
 
